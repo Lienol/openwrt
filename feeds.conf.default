@@ -1,6 +1,6 @@
 src-git lienol https://github.com/Lienol/openwrt-package.git;main
 src-git packages https://github.com/Lienol/openwrt-packages.git;25.12
 src-git luci https://github.com/Lienol/openwrt-luci.git;25.12
-src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
+src-git routing https://github.com/Lienol/openwrt-routing.git;openwrt-25.12
 src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
 src-git video https://github.com/openwrt/video.git;openwrt-25.12

@@ -9,7 +9,7 @@ define Device/8devices_kiwi-dvk
 	SOC := ipq9570
 	DEVICE_PACKAGES := kmod-ath12k ath12k-firmware-qcn9274 \
 		ipq-wifi-8devices_kiwi f2fsck mkf2fs kmod-sfp \
-		kmod-phy-maxlinear kmod-phy-realtek rtl8261n-firmware
+		kmod-phy-maxlinear kmod-phy-realtek rtl826x-firmware
 	IMAGE/factory.bin := qsdk-ipq-factory-nor
 endef
 TARGET_DEVICES += 8devices_kiwi-dvk
@@ -27,7 +27,7 @@ define Device/askey_sbe1v1k
 	KERNEL_LOADADDR := 0x42200000
 	SOC := ipq9570
 	DEVICE_PACKAGES := ath12k-firmware-qcn9274 f2fsck ipq-wifi-askey_sbe1v1k kmod-ath12k \
-		kmod-hwmon-pwmfan kmod-phy-realtek mkf2fs rtl826x-firmware
+		kmod-hwmon-pwmfan kmod-leds-pwm kmod-phy-realtek mkf2fs rtl826x-firmware
 endef
 TARGET_DEVICES += askey_sbe1v1k
 
@@ -37,7 +37,7 @@ define Device/linksys_ln6001
 	DEVICE_MODEL := LN6001
 	DEVICE_DTS := ipq9554-linksys-ln6001
 	SOC := ipq9554
-	DEVICE_PACKAGES += kmod-leds-pwm kmod-fs-f2fs mkf2fs f2fsck
+	DEVICE_PACKAGES += bluetooth-uart kmod-leds-pwm kmod-fs-f2fs mkf2fs f2fsck
 	IMAGE/sysupgrade.bin/squashfs := append-rootfs | pad-to 64k | \
 		check-size 128m | sysupgrade-tar rootfs=$$$$@ | append-metadata
 endef

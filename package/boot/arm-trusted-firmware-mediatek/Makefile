@@ -13,9 +13,10 @@ PKG_RELEASE:=2
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL=https://github.com/mtk-openwrt/arm-trusted-firmware.git
-PKG_SOURCE_DATE:=2026-01-23
-PKG_SOURCE_VERSION:=e06f258664198a901ff1c7c0c87802a115179451
-PKG_MIRROR_HASH:=e094f5c2838f366e9b2d87e85e0c324ac3b955dd02a493adced843031cf6b517
+PKG_SOURCE_DATE:=2026-05-21
+PKG_SOURCE_VERSION:=476cf6629f7675c9857b59458851dda64de88343
+PKG_MIRROR_HASH:=964c832abc1c072f6fb68d7f6f38ca619d98ea5649f11e0b13c7fe5b04c7cc46
+PKG_PARALLEL_VARIANTS:=1
 
 PKG_MAINTAINER:=Daniel Golle <daniel@makrotopia.org>
 
@@ -36,6 +37,8 @@ define Trusted-Firmware-A/Default
   BOARD_QFN:=
   DRAM_USE_COMB:=
   RAM_BOOT_UART_DL:=
+  SPLASH_GL_BE10000:=
+  SPLASH_GL_BE14000:=
   USE_SPI2:=
   USE_UBI:=
   FIP_OFFSET:=
@@ -512,6 +515,27 @@ define Trusted-Firmware-A/mt7987-spim-nand2-ubi-comb
   USE_UBI:=1
 endef
 
+define Trusted-Firmware-A/mt7987-spim-nand2-4k-ubi-comb
+  NAME:=MediaTek MT7987 (SPI-NAND 4k+256 via SPIM, UBI)
+  BOOT_DEVICE:=spim-nand
+  BUILD_SUBTARGET:=filogic
+  PLAT:=mt7987
+  USE_SPI2:=1
+  USE_UBI:=1
+  NAND_TYPE:=spim:4k+256
+endef
+
+define Trusted-Firmware-A/mt7987-spim-nand2-4k-ubi-comb-be10000
+  NAME:=MediaTek MT7987 (SPI-NAND 4k+256 via SPIM, UBI, GL.iNet BE10000 panel)
+  BOOT_DEVICE:=spim-nand
+  BUILD_SUBTARGET:=filogic
+  PLAT:=mt7987
+  USE_SPI2:=1
+  USE_UBI:=1
+  NAND_TYPE:=spim:4k+256
+  SPLASH_GL_BE10000:=1
+endef
+
 define Trusted-Firmware-A/mt7987-ram-comb
   NAME:=MediaTek MT7987 (RAM)
   BOOT_DEVICE:=ram
@@ -638,6 +662,15 @@ define Trusted-Firmware-A/mt7988-emmc-comb
   BUILD_SUBTARGET:=filogic
   PLAT:=mt7988
   DRAM_USE_COMB:=1
+endef
+
+define Trusted-Firmware-A/mt7988-emmc-comb-be14000
+  NAME:=MediaTek MT7988 (eMMC, GL.iNet BE14000 panel)
+  BOOT_DEVICE:=emmc
+  BUILD_SUBTARGET:=filogic
+  PLAT:=mt7988
+  DRAM_USE_COMB:=1
+  SPLASH_GL_BE14000:=1
 endef
 
 define Trusted-Firmware-A/mt7988-sdmmc-comb
@@ -774,6 +807,8 @@ TFA_TARGETS:= \
 	mt7987-spim-nand0 \
 	mt7987-spim-nand0-ubi-comb \
 	mt7987-spim-nand2-ubi-comb \
+	mt7987-spim-nand2-4k-ubi-comb \
+	mt7987-spim-nand2-4k-ubi-comb-be10000 \
 	mt7987-ram-comb \
 	mt7988-emmc-ddr3 \
 	mt7988-nor-ddr3 \
@@ -788,6 +823,7 @@ TFA_TARGETS:= \
 	mt7988-ram-comb \
 	mt7988-ram-ddr4 \
 	mt7988-emmc-comb \
+	mt7988-emmc-comb-be14000 \
 	mt7988-nor-comb \
 	mt7988-sdmmc-comb \
 	mt7988-snand-comb \
@@ -815,7 +851,18 @@ TFA_MAKE_FLAGS += \
 	$(if $(FIP_OFFSET),OVERRIDE_FIP_BASE=$(FIP_OFFSET)) \
 	$(if $(FIP_SIZE),OVERRIDE_FIP_SIZE=$(FIP_SIZE)) \
 	$(if $(USE_SPI2),SPIM_NAND_PREFER_SPI2=1) \
+	$(if $(SPLASH_GL_BE10000),SPLASH_GL_BE10000=1) \
+	$(if $(SPLASH_GL_BE14000),SPLASH_GL_BE14000=1) \
 	$(if $(RAM_BOOT_UART_DL),bl2,all)
+
+# incbin'd by plat/mediatek/apsoc_common/drivers/panel, so it must exist before
+# the build. It is copied rather than patched in, because quilt takes text only.
+# scripts/gen-boot-logos.py writes it.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/st7789p3_splash.bin \
+		$(PKG_BUILD_DIR)/plat/mediatek/apsoc_common/drivers/panel/
+endef
 
 define Package/trusted-firmware-a-ram/install
 	$(INSTALL_DIR) $(STAGING_DIR_IMAGE)
