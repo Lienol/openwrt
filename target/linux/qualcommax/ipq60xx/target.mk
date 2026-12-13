@@ -9,7 +9,7 @@ DEFAULT_PACKAGES += \
 	kmod-qca-nss-drv-pppoe kmod-qca-nss-drv-pptp kmod-qca-nss-drv-qdisc \
 	kmod-qca-nss-drv-tun6rd kmod-qca-nss-drv-tunipip6 kmod-qca-nss-drv-vlan-mgr kmod-qca-nss-drv-vxlanmgr \
 	kmod-qca-mcs kmod-qca-nss-ecm \
-	qca-ssdk-shell
+	nssinfo qca-ssdk-shell
 
 define Target/Description
 	Build firmware images for Qualcomm Atheros IPQ60xx based boards.

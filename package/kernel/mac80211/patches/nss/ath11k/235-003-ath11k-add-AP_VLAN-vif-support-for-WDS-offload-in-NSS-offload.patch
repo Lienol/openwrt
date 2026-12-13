@@ -214,7 +214,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		ieee80211_queue_work(ar->hw, &arsta->set_4addr_wk);
  		arsta->use_4addr_set = true;
  	}
-@@ -6688,6 +6812,9 @@ static void ath11k_mac_op_update_vif_off
+@@ -6691,6 +6815,9 @@ static void ath11k_mac_op_update_vif_off
  	u32 param_id, param_value;
  	int ret;
  
@@ -224,7 +224,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	param_id = WMI_VDEV_PARAM_TX_ENCAP_TYPE;
  	if (ath11k_frame_mode != ATH11K_HW_TXRX_ETHERNET ||
  	    (vif->type != NL80211_IFTYPE_STATION &&
-@@ -6916,7 +7043,8 @@ static int ath11k_mac_op_add_interface(s
+@@ -6919,7 +7046,8 @@ static int ath11k_mac_op_add_interface(s
  		goto err;
  	}
  
@@ -234,7 +234,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		ath11k_warn(ab, "failed to create vdev %u, reached max vdev limit %d\n",
  			    ar->num_created_vdevs, TARGET_NUM_VDEVS(ab));
  		ret = -EBUSY;
-@@ -6929,6 +7057,28 @@ static int ath11k_mac_op_add_interface(s
+@@ -6932,6 +7060,28 @@ static int ath11k_mac_op_add_interface(s
  	arvif->vif = vif;
  
  	INIT_LIST_HEAD(&arvif->list);
@@ -263,7 +263,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	INIT_WORK(&arvif->bcn_tx_work, ath11k_mac_bcn_tx_work);
  	INIT_DELAYED_WORK(&arvif->connection_loss_work,
  			  ath11k_mac_vif_sta_connection_loss_work);
-@@ -6961,6 +7111,7 @@ static int ath11k_mac_op_add_interface(s
+@@ -6964,6 +7114,7 @@ static int ath11k_mac_op_add_interface(s
  		fallthrough;
  	case NL80211_IFTYPE_AP:
  		arvif->vdev_type = WMI_VDEV_TYPE_AP;
@@ -271,7 +271,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		if (vif->p2p)
  			arvif->vdev_subtype = WMI_VDEV_SUBTYPE_P2P_GO;
  		break;
-@@ -7195,14 +7346,31 @@ static void ath11k_mac_op_remove_interfa
+@@ -7198,14 +7349,31 @@ static void ath11k_mac_op_remove_interfa
  	struct ath11k *ar = hw->priv;
  	struct ath11k_vif *arvif = ath11k_vif_to_arvif(vif);
  	struct ath11k_base *ab = ar->ab;
@@ -305,7 +305,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	ath11k_dbg(ab, ATH11K_DBG_MAC, "remove interface (vdev %d)\n",
  		   arvif->vdev_id);
  
-@@ -7219,6 +7387,14 @@ static void ath11k_mac_op_remove_interfa
+@@ -7222,6 +7390,14 @@ static void ath11k_mac_op_remove_interfa
  		if (ret)
  			ath11k_warn(ab, "failed to submit AP self-peer removal on vdev %d: %d\n",
  				    arvif->vdev_id, ret);
@@ -320,7 +320,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	}
  
  	ret = ath11k_mac_vdev_delete(ar, arvif);
-@@ -7262,6 +7438,7 @@ err_vdev_del:
+@@ -7264,6 +7440,7 @@ err_vdev_del:
  
  	/* TODO: recalc traffic pause state based on the available vdevs */
  
@@ -328,7 +328,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	mutex_unlock(&ar->conf_mutex);
  }
  
-@@ -7323,16 +7500,17 @@ static int ath11k_mac_op_ampdu_action(st
+@@ -7325,16 +7502,17 @@ static int ath11k_mac_op_ampdu_action(st
  				      struct ieee80211_ampdu_params *params)
  {
  	struct ath11k *ar = hw->priv;
@@ -348,7 +348,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		break;
  	case IEEE80211_AMPDU_TX_START:
  	case IEEE80211_AMPDU_TX_STOP_CONT:
-@@ -9350,6 +9528,7 @@ static void ath11k_mac_op_sta_statistics
+@@ -9352,6 +9530,7 @@ static void ath11k_mac_op_sta_statistics
  {
  	struct ath11k_sta *arsta = ath11k_sta_to_arsta(sta);
  	struct ath11k *ar = arsta->arvif->ar;
@@ -356,7 +356,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	s8 signal;
  	bool db2dbm = test_bit(WMI_TLV_SERVICE_HW_DB2DBM_CONVERSION_SUPPORT,
  			       ar->ab->wmi_ab.svc_map);
-@@ -9411,7 +9590,8 @@ static void ath11k_mac_op_sta_statistics
+@@ -9413,7 +9592,8 @@ static void ath11k_mac_op_sta_statistics
  
  	sinfo->filled |= BIT_ULL(NL80211_STA_INFO_SIGNAL_AVG);
  
@@ -379,7 +379,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	WMI_STA_PS_PARAM_TX_WAKE_THRESHOLD = 1,
 --- a/drivers/net/wireless/ath/ath11k/dp_rx.c
 +++ b/drivers/net/wireless/ath/ath11k/dp_rx.c
-@@ -1113,12 +1113,13 @@ int ath11k_peer_rx_tid_setup(struct ath1
+@@ -1118,12 +1118,13 @@ int ath11k_peer_rx_tid_setup(struct ath1
  	return ret;
  }
  
@@ -395,7 +395,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	int ret;
  
  	ret = ath11k_peer_rx_tid_setup(ar, params->sta->addr, vdev_id,
-@@ -1130,14 +1131,14 @@ int ath11k_dp_rx_ampdu_start(struct ath1
+@@ -1135,14 +1136,14 @@ int ath11k_dp_rx_ampdu_start(struct ath1
  	return ret;
  }
  

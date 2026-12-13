@@ -18,20 +18,6 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  net/mac80211/tx.c          | 58 ++++++++++++++++++++++++++------------
  2 files changed, 45 insertions(+), 18 deletions(-)
 
---- a/net/mac80211/ieee80211_i.h
-+++ b/net/mac80211/ieee80211_i.h
-@@ -2175,6 +2175,11 @@ netdev_tx_t ieee80211_subif_start_xmit(s
- 				       struct net_device *dev);
- netdev_tx_t ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
- 					    struct net_device *dev);
-+netdev_tx_t __ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
-+					      struct net_device *dev,
-+					      u32 info_flags,
-+					      u32 ctrl_flags,
-+					      u64 *cookie);
- void __ieee80211_subif_start_xmit(struct sk_buff *skb,
- 				  struct net_device *dev,
- 				  u32 info_flags,
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
 @@ -40,7 +40,8 @@
@@ -44,7 +30,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  /* misc utils */
  
  static __le16 ieee80211_duration(struct ieee80211_tx_data *tx,
-@@ -4409,7 +4410,7 @@ void __ieee80211_subif_start_xmit(struct
+@@ -4523,7 +4524,7 @@ void __ieee80211_subif_start_xmit(struct
  		    !is_multicast_ether_addr(skb->data)) {
  			if (sta)
  				key = rcu_dereference(sta->ptk[sta->ptk_idx]);
@@ -53,7 +39,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  			rcu_read_unlock();
  			return;
  		}
-@@ -4455,7 +4456,7 @@ void __ieee80211_subif_start_xmit(struct
+@@ -4569,7 +4570,7 @@ void __ieee80211_subif_start_xmit(struct
  		if (info->flags & IEEE80211_TX_CTL_HW_80211_ENCAP) {
  			if (sta)
  				key = rcu_dereference(sta->ptk[sta->ptk_idx]);
@@ -62,7 +48,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		} else {
  			dev_sw_netstats_tx_add(dev, 1, skb->len);
  			ieee80211_xmit(sdata, sta, skb);
-@@ -4757,7 +4758,8 @@ static bool ieee80211_tx_8023(struct iee
+@@ -4871,7 +4872,8 @@ static bool ieee80211_tx_8023(struct iee
  
  static void ieee80211_8023_xmit(struct ieee80211_sub_if_data *sdata,
  				struct net_device *dev, struct sta_info *sta,
@@ -72,7 +58,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  {
  	struct ieee80211_tx_info *info;
  	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
-@@ -4813,6 +4815,7 @@ static void ieee80211_8023_xmit(struct i
+@@ -4926,6 +4928,7 @@ static void ieee80211_8023_xmit(struct i
  	info = IEEE80211_SKB_CB(skb);
  	memset(info, 0, sizeof(*info));
  
@@ -80,7 +66,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  	info->hw_queue = sdata->vif.hw_queue[queue];
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
-@@ -4833,10 +4836,11 @@ static void ieee80211_8023_xmit(struct i
+@@ -4956,10 +4959,11 @@ static void ieee80211_8023_xmit(struct i
  			memcpy(IEEE80211_SKB_CB(seg), info, sizeof(*info));
  	}
  
@@ -95,7 +81,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  		if (info->status_data)
  			info->status_data_idr = 1;
  	}
-@@ -4859,7 +4863,8 @@ out_free:
+@@ -4983,7 +4987,8 @@ out_free:
  
  void ieee80211_8023_xmit_ap(struct ieee80211_sub_if_data *sdata,
  			    struct net_device *dev, struct sta_info *sta,
@@ -105,7 +91,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  {
  	struct ieee80211_tx_info *info;
  	struct ieee80211_local *local = sdata->local;
-@@ -4868,6 +4873,9 @@ void ieee80211_8023_xmit_ap(struct ieee8
+@@ -4992,6 +4997,9 @@ void ieee80211_8023_xmit_ap(struct ieee8
  	unsigned long flags;
  	int q;
  	u16 q_map;
@@ -115,7 +101,7 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  
  	/*
  	 * If the skb is shared we need to obtain our own copy.
-@@ -4879,11 +4887,12 @@ void ieee80211_8023_xmit_ap(struct ieee8
+@@ -5003,11 +5011,12 @@ void ieee80211_8023_xmit_ap(struct ieee8
  
  	info = IEEE80211_SKB_CB(skb);
  	memset(info, 0, sizeof(*info));
@@ -131,50 +117,63 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  
  	info->flags |= IEEE80211_TX_CTL_HW_80211_ENCAP;
  	info->control.vif = &sdata->vif;
-@@ -4917,14 +4926,23 @@ void ieee80211_8023_xmit_ap(struct ieee8
- 	drv_tx(local, &control, skb);
- 
+@@ -5063,23 +5072,20 @@ static bool ieee80211_check_mcast_offloa
  }
--
- netdev_tx_t ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
- 					    struct net_device *dev)
- {
-+	return __ieee80211_subif_start_xmit_8023(skb, dev, 0, 0, NULL);
-+}
-+
-+netdev_tx_t __ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
+ 
+ static void __ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
+-					      struct net_device *dev)
 +					      struct net_device *dev,
 +					      u32 info_flags,
 +					      u32 ctrl_flags,
 +					      u64 *cookie)
-+{
+ {
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
  	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
+ 	struct ieee80211_link_data *link;
  	struct ieee80211_key *key = NULL;
  	struct sta_info *sta;
+-
+-#ifdef CPTCFG_MAC80211_NSS_SUPPORT
+-	ieee80211_xmit_nss_fixup(skb, dev);
+-#endif
 +	bool is_eapol;
  
- #ifdef CPTCFG_MAC80211_NSS_SUPPORT
- 	ieee80211_xmit_nss_fixup(skb, dev);
-@@ -4940,14 +4958,15 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+ 	rcu_read_lock();
+ 
+-	if (unlikely(sdata->control_port_protocol == ehdr->h_proto))
+-		goto skip_offload;
+-
+ 	if (ieee80211_lookup_ra_sta(sdata, skb, &sta, false)) {
  		kfree_skb(skb);
  		goto out;
- 	}
-+	is_eapol = (sdata->control_port_protocol == ehdr->h_proto);
- 
- 	if (ieee80211_hw_check(&sdata->local->hw, SUPPORTS_NSS_OFFLOAD)) {
- 		if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded))
- 			sta = NULL;
+@@ -5091,13 +5097,15 @@ static void __ieee80211_subif_start_xmit
  		goto tx_offload;
- 	} else if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded ||
--		   !test_sta_flag(sta, WLAN_STA_AUTHORIZED) ||
--		   sdata->control_port_protocol == ehdr->h_proto))
-+		(!test_sta_flag(sta, WLAN_STA_AUTHORIZED) && !is_eapol) ||
-+		(is_eapol && !(sdata->vif.offload_flags & IEEE80211_OFFLOAD_ENCAP_ENABLED))))
- 		goto skip_offload;
+ 	}
  
- 	key = rcu_dereference(sta->ptk[sta->ptk_idx]);
-@@ -4958,13 +4977,13 @@ netdev_tx_t ieee80211_subif_start_xmit_8
++	is_eapol = (sdata->control_port_protocol == ehdr->h_proto);
++
+ 	/*
+ 	 * If STA is invalid, use the multicast offload path when applicable.
+ 	 * In AP mode, drop the frame if there are no associated stations;
+ 	 * otherwise use the default link and multicast key for transmission.
+ 	 */
+ 	if (unlikely(IS_ERR_OR_NULL(sta) &&
+-		     ieee80211_check_mcast_offload(sdata, skb))) {
++		     ieee80211_check_mcast_offload(sdata, skb)) && !is_eapol) {
+ 		sta = NULL;
+ 		if (ieee80211_vif_get_num_mcast_if(sdata) <= 0) {
+ 			/* No associated STAs - no need to send multicast frames. */
+@@ -5107,7 +5115,8 @@ static void __ieee80211_subif_start_xmit
+ 		link = &sdata->deflink;
+ 		key = rcu_dereference(link->default_multicast_key);
+ 	} else if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded ||
+-		   !test_sta_flag(sta, WLAN_STA_AUTHORIZED))) {
++		   (!test_sta_flag(sta, WLAN_STA_AUTHORIZED) && !is_eapol) ||
++		   (!(sdata->vif.offload_flags & IEEE80211_OFFLOAD_ENCAP_ENABLED) && is_eapol))) {
+ 		goto skip_offload;
+ 	} else {
+ 		key = rcu_dereference(sta->ptk[sta->ptk_idx]);
+@@ -5119,14 +5128,14 @@ static void __ieee80211_subif_start_xmit
  		goto skip_offload;
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP) {
@@ -184,13 +183,26 @@ Signed-off-by: Aaradhana Sahu <quic_aarasahu@quicinc.com>
  	}
  
  	sk_pacing_shift_update(skb->sk, sdata->local->hw.tx_sk_pacing_shift);
+ 
  tx_offload:
 -	ieee80211_8023_xmit(sdata, dev, sta, key, skb);
 +	ieee80211_8023_xmit(sdata, dev, sta, key, skb, info_flags, ctrl_flags, cookie);
  	goto out;
  
  skip_offload:
-@@ -6668,7 +6687,10 @@ int ieee80211_tx_control_port(struct wip
+@@ -5157,9 +5166,9 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+ 		__skb_queue_head_init(&queue);
+ 		ieee80211_convert_to_unicast(skb, dev, &queue);
+ 		while ((skb = __skb_dequeue(&queue)))
+-			__ieee80211_subif_start_xmit_8023(skb, dev);
++			__ieee80211_subif_start_xmit_8023(skb, dev, 0, 0, NULL);
+ 	} else {
+-		__ieee80211_subif_start_xmit_8023(skb, dev);
++		__ieee80211_subif_start_xmit_8023(skb, dev, 0, 0, NULL);
+ 	}
+ 
+ 	return NETDEV_TX_OK;
+@@ -6856,7 +6865,10 @@ int ieee80211_tx_control_port(struct wip
  
  start_xmit:
  	local_bh_disable();

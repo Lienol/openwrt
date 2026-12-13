@@ -14,6 +14,8 @@ import * as fs from 'fs';
 const NL80211_EXT_FEATURE_ENABLE_FTM_RESPONDER = 33;
 const NL80211_EXT_FEATURE_RADAR_BACKGROUND = 61;
 
+const WLAN_CIPHER_SUITE_GCMP_256 = 0x000fac09;
+
 let phy_features = {};
 let phy_capabilities = {};
 
@@ -405,25 +407,12 @@ function device_htmode_append(config) {
 			append_vars(config, [ 'he_6ghz_reg_pwr_type', ]);
 		}
 
-		/* Before the SR Control bits, which take PSR Disallowed from it. */
-		if (!(he_phy_cap[7] & 0x1))
-			config.he_spr_psr_enabled = false;
-
 		if (config.he_bss_color_enabled) {
-			/* An offset of 0 is a valid offset, so the presence of the
-			 * option sets the Present bit, and not its value. */
-			if (config.he_spr_non_srg_obss_pd_max_offset != null)
+			if (config.he_spr_non_srg_obss_pd_max_offset)
 				config.he_spr_sr_control |= 1 << 2;
-			if (config.he_spr_srg_obss_pd_min_offset != null ||
-			    config.he_spr_srg_obss_pd_max_offset != null)
-				config.he_spr_sr_control |= 1 << 3;
 			if (!config.he_spr_psr_enabled)
 				config.he_spr_sr_control |= 1;
-			append_vars(config, [
-				'he_bss_color', 'he_spr_non_srg_obss_pd_max_offset', 'he_spr_sr_control',
-				'he_spr_srg_obss_pd_min_offset', 'he_spr_srg_obss_pd_max_offset',
-				'he_spr_srg_bss_colors', 'he_spr_srg_partial_bssid'
-			]);
+			append_vars(config, [ 'he_bss_color', 'he_spr_non_srg_obss_pd_max_offset', 'he_spr_sr_control' ]);
 		}
 
 		if (!(he_phy_cap[3] & 0x80))
@@ -432,6 +421,8 @@ function device_htmode_append(config) {
 			config.he_su_beamformee = false;
 		if (!(he_phy_cap[4] & 0x2))
 			config.he_mu_beamformer = false;
+		if (!(he_phy_cap[7] & 0x1))
+			config.he_spr_psr_enabled = false;
 		if (!(he_mac_cap[0] & 0x4))
 			config.he_twt_responder = false;
 		if (!config.he_twt_responder)
@@ -502,7 +493,7 @@ function device_capabilities(config) {
 
 	phy_features.ftm_responder = device_extended_features(phy.extended_features, NL80211_EXT_FEATURE_ENABLE_FTM_RESPONDER);
 	phy_features.radar_background = device_extended_features(phy.extended_features, NL80211_EXT_FEATURE_RADAR_BACKGROUND);
-	phy_features.cipher_gcmp256 = iface.phy_cipher_gcmp256(phy);
+	phy_features.cipher_gcmp256 = WLAN_CIPHER_SUITE_GCMP_256 in (phy.cipher_suites ?? []);
 }
 
 function generate(config) {
@@ -571,13 +562,8 @@ let iface_idx = 0;
 function setup_interface(interface, data, config, vlans, stas, phy_features, fixup) {
 	config = { ...config, fixup };
 
-	/* idx 0 writes the `interface=` line, so a BSS left out keeps its idx */
-	config.idx = iface_idx;
-	if (!ap.bss_add(interface, data, config, vlans, stas, phy_features))
-		return false;
-
-	iface_idx++;
-	return true;
+	config.idx = iface_idx++;
+	ap.generate(interface, data, config, vlans, stas, phy_features);
 }
 
 export function setup(data) {
@@ -609,10 +595,9 @@ export function setup(data) {
 		interface.config.network_bridge = interface.bridge;
 		interface.config.network_ifname = interface['bridge-ifname'];
 
-		let owe = ap.owe_transition(interface.config, data.config.band);
+		let owe = interface.config.encryption == 'owe' && interface.config.owe_transition;
 
-		if (!setup_interface(k, data, interface.config, interface.vlans, interface.stas, phy_features, owe ? 'owe' : null))
-			continue;
+		setup_interface(k, data, interface.config, interface.vlans, interface.stas, phy_features, owe ? 'owe' : null );
 		if (owe)
 			setup_interface(k, data, interface.config, interface.vlans, interface.stas, phy_features, 'owe-transition');
 		has_ap = true;

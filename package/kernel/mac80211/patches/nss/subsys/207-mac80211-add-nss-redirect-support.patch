@@ -40,7 +40,7 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  
  extern const struct cfg80211_ops mac80211_config_ops;
  
-@@ -1219,6 +1222,9 @@ struct ieee80211_sub_if_data {
+@@ -1222,6 +1225,9 @@ struct ieee80211_sub_if_data {
  		struct dentry *default_beacon_key;
  	} debugfs;
  #endif
@@ -138,7 +138,7 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  	return 0;
 --- a/net/mac80211/rx.c
 +++ b/net/mac80211/rx.c
-@@ -2625,6 +2625,60 @@ static bool ieee80211_frame_allowed(stru
+@@ -2635,6 +2635,60 @@ static bool ieee80211_frame_allowed(stru
  	return true;
  }
  
@@ -199,7 +199,7 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  static void ieee80211_deliver_skb_to_local_stack(struct sk_buff *skb,
  						 struct ieee80211_rx_data *rx)
  {
-@@ -2664,11 +2718,15 @@ static void ieee80211_deliver_skb_to_loc
+@@ -2674,11 +2728,15 @@ static void ieee80211_deliver_skb_to_loc
  			     !ether_addr_equal(ehdr->h_dest, sdata->vif.addr)))
  			ether_addr_copy(ehdr->h_dest, sdata->vif.addr);
  
@@ -217,7 +217,7 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -4595,6 +4595,35 @@ static void ieee80211_mlo_multicast_tx(s
+@@ -4709,6 +4709,35 @@ static void ieee80211_mlo_multicast_tx(s
  	kfree_skb(skb);
  }
  
@@ -253,7 +253,7 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  /**
   * ieee80211_subif_start_xmit - netif start_xmit function for 802.3 vifs
   * @skb: packet to be sent
-@@ -4610,6 +4639,10 @@ netdev_tx_t ieee80211_subif_start_xmit(s
+@@ -4724,6 +4753,10 @@ netdev_tx_t ieee80211_subif_start_xmit(s
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
  	const struct ethhdr *eth = (void *)skb->data;
  
@@ -264,13 +264,25 @@ Signed-off-by: Sowmiya Sree Elavalagan <ssreeela@codeaurora.org>
  	if (likely(!is_multicast_ether_addr(eth->h_dest)))
  		goto normal;
  
-@@ -4800,6 +4833,9 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+@@ -4940,6 +4973,10 @@ static void __ieee80211_subif_start_xmit
  	struct ieee80211_key *key;
  	struct sta_info *sta;
  
 +#ifdef CPTCFG_MAC80211_NSS_SUPPORT
 +	ieee80211_xmit_nss_fixup(skb, dev);
 +#endif
++
+ 	rcu_read_lock();
+ 
+ 	if (unlikely(sdata->control_port_protocol == ehdr->h_proto))
+@@ -4993,6 +5030,10 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+ 	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
+ 	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
+ 
++#ifdef CPTCFG_MAC80211_NSS_SUPPORT
++	ieee80211_xmit_nss_fixup(skb, dev);
++#endif
++
  	if (unlikely(!ieee80211_sdata_running(sdata) || skb->len < ETH_HLEN)) {
  		kfree_skb(skb);
  		return NETDEV_TX_OK;

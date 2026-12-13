@@ -2900,11 +2900,14 @@ TARGET_DEVICES += telco-electronics_x1
 
 define Device/tenbay_t-mb5eu-v01
   $(Device/dsa-migration)
+  $(Device/uimage-lzma-loader)
   DEVICE_VENDOR := Tenbay
   DEVICE_MODEL := T-MB5EU-V01
+  DEVICE_ALT0_VENDOR := KuWfi
+  DEVICE_ALT0_MODEL := AX1800K
   DEVICE_DTS_CONFIG := config@1
-  DEVICE_PACKAGES += kmod-mt7915-firmware kmod-usb3 -uboot-envtools
-  KERNEL := kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  DEVICE_PACKAGES += kmod-mt7915-firmware kmod-usb3
+  KERNEL_INITRAMFS := kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
   IMAGE_SIZE := 15808k
   SUPPORTED_DEVICES += mt7621-dm2-t-mb5eu-v01-nor
 endef
@@ -3013,6 +3016,18 @@ define Device/tplink_archer-ax23-v1
   IMAGE_SIZE := 15744k
 endef
 TARGET_DEVICES += tplink_archer-ax23-v1
+
+define Device/tplink_archer-ax23v-v1-jp
+  $(Device/dsa-migration)
+  $(Device/tplink-safeloader)
+  DEVICE_MODEL := Archer AX23V
+  DEVICE_VARIANT := v1 (JP)
+  DEVICE_PACKAGES := kmod-mt7915-firmware -uboot-envtools
+  TPLINK_BOARD_ID := ARCHER-AX23V-V1
+  KERNEL := $(KERNEL_DTB) | uImage lzma
+  IMAGE_SIZE := 15744k
+endef
+TARGET_DEVICES += tplink_archer-ax23v-v1-jp
 
 define Device/tplink_archer-a6-v3
   $(Device/dsa-migration)

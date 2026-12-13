@@ -49,7 +49,7 @@ Signed-off-by: Muna Sinada <msinada@codeaurora.org>
  #endif /* __NET_CFG80211_H */
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -7770,6 +7770,20 @@ u32 ieee80211_calc_rx_airtime(struct iee
+@@ -7775,6 +7775,20 @@ u32 ieee80211_calc_rx_airtime(struct iee
  			      int len);
  
  /**
@@ -112,7 +112,7 @@ Signed-off-by: Muna Sinada <msinada@codeaurora.org>
  	__NL80211_ATTR_AFTER_LAST,
 --- a/net/mac80211/mlme.c
 +++ b/net/mac80211/mlme.c
-@@ -11130,3 +11130,15 @@ void ieee80211_process_epcs_teardown(str
+@@ -11129,3 +11129,15 @@ void ieee80211_process_epcs_teardown(str
  	ieee80211_epcs_teardown(sdata);
  	ieee80211_epcs_changed(sdata, false);
  }
@@ -167,7 +167,7 @@ Signed-off-by: Muna Sinada <msinada@codeaurora.org>
  	[NL80211_ATTR_BSS_DUMP_INCLUDE_USE_DATA] = { .type = NLA_FLAG },
  	[NL80211_ATTR_MLO_TTLM_DLINK] = NLA_POLICY_EXACT_LEN(sizeof(u16) * 8),
  	[NL80211_ATTR_MLO_TTLM_ULINK] = NLA_POLICY_EXACT_LEN(sizeof(u16) * 8),
-@@ -22340,6 +22341,42 @@ void cfg80211_nan_cluster_joined(struct
+@@ -22359,6 +22360,42 @@ void cfg80211_nan_cluster_joined(struct
  }
  EXPORT_SYMBOL(cfg80211_nan_cluster_joined);
  

@@ -84,6 +84,7 @@ menu "Target Images"
 	config TARGET_ROOTFS_TARGZ
 		bool "tar.gz"
 		default n if USES_TARGZ
+		default y if TARGET_armsr
 		help
 		  Build a compressed tar archive of the root filesystem.
 

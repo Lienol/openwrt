@@ -1,6 +1,6 @@
 --- a/include/linux/ppp_channel.h
 +++ b/include/linux/ppp_channel.h
-@@ -97,6 +97,9 @@ extern int ppp_channel_get_protocol(stru
+@@ -98,6 +98,9 @@ extern int ppp_channel_get_protocol(stru
  /* Call this get protocol version */
  extern int ppp_channel_get_proto_version(struct ppp_channel *);
  
@@ -10,7 +10,7 @@
  /* Call this to hold a channel */
  extern bool ppp_channel_hold(struct ppp_channel *);
  
-@@ -111,12 +114,16 @@ extern void ppp_release_channels(struct
+@@ -112,12 +115,16 @@ extern void ppp_release_channels(struct
  extern int ppp_hold_channels(struct net_device *dev,
  				struct ppp_channel *channels[],
  				unsigned int chan_sz);
@@ -106,7 +106,7 @@
  	po->chan.mtu	 = pppol2tp_tunnel_mtu(tunnel);
  	po->chan.direct_xmit	= true;
  
-@@ -1780,6 +1795,109 @@ static void __exit pppol2tp_exit(void)
+@@ -1778,6 +1793,109 @@ static void __exit pppol2tp_exit(void)
  	unregister_pernet_device(&pppol2tp_net_ops);
  }
  
@@ -218,7 +218,7 @@
  
 --- a/drivers/net/ppp/ppp_generic.c
 +++ b/drivers/net/ppp/ppp_generic.c
-@@ -3013,6 +3013,22 @@ char *ppp_dev_name(struct ppp_channel *c
+@@ -3104,6 +3104,22 @@ char *ppp_dev_name(struct ppp_channel *c
  	return name;
  }
  
@@ -241,7 +241,7 @@
  
  /*
   * Disconnect a channel from the generic layer.
-@@ -3781,6 +3797,32 @@ int ppp_is_multilink(struct net_device *
+@@ -3873,6 +3889,32 @@ int ppp_is_multilink(struct net_device *
  }
  EXPORT_SYMBOL(ppp_is_multilink);
  
@@ -274,7 +274,7 @@
  /* ppp_channel_get_protocol()
   *	Call this to obtain the underlying protocol of the PPP channel,
   *	e.g. PX_PROTO_OE
-@@ -3919,6 +3961,59 @@ int ppp_hold_channels(struct net_device
+@@ -4011,6 +4053,59 @@ int ppp_hold_channels(struct net_device
  }
  EXPORT_SYMBOL(ppp_hold_channels);
  
@@ -334,7 +334,7 @@
  /* ppp_release_channels()
   *	Releases channels
   */
-@@ -3946,6 +4041,7 @@ EXPORT_SYMBOL(ppp_unregister_channel);
+@@ -4038,6 +4133,7 @@ EXPORT_SYMBOL(ppp_unregister_channel);
  EXPORT_SYMBOL(ppp_channel_index);
  EXPORT_SYMBOL(ppp_unit_number);
  EXPORT_SYMBOL(ppp_dev_name);
@@ -344,7 +344,7 @@
  EXPORT_SYMBOL(ppp_output_wakeup);
 --- a/net/l2tp/l2tp_core.c
 +++ b/net/l2tp/l2tp_core.c
-@@ -623,6 +623,31 @@ out:
+@@ -632,6 +632,31 @@ out:
  }
  EXPORT_SYMBOL_GPL(l2tp_session_register);
  

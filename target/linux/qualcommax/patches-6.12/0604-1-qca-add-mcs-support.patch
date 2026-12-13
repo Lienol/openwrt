@@ -1,6 +1,6 @@
 --- a/include/linux/if_bridge.h
 +++ b/include/linux/if_bridge.h
-@@ -256,4 +256,17 @@ extern br_get_dst_hook_t __rcu *br_get_d
+@@ -286,4 +286,17 @@ extern br_get_dst_hook_t __rcu *br_get_d
  extern struct net_device *br_fdb_bridge_dev_get_and_hold(struct net_bridge *br);
  /* QCA NSS bridge-mgr support - End */
  
@@ -39,7 +39,7 @@
   * added to the bridge private HW address list and all required ports
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
-@@ -917,6 +917,7 @@ void br_manage_promisc(struct net_bridge
+@@ -919,6 +919,7 @@ void br_manage_promisc(struct net_bridge
  int nbp_backup_change(struct net_bridge_port *p, struct net_device *backup_dev);
  
  /* br_input.c */
@@ -47,7 +47,7 @@
  int br_handle_frame_finish(struct net *net, struct sock *sk, struct sk_buff *skb);
  rx_handler_func_t *br_get_rx_handler(const struct net_device *dev);
  
-@@ -2319,4 +2320,14 @@ struct nd_msg *br_is_nd_neigh_msg(struct
+@@ -2331,4 +2332,14 @@ struct nd_msg *br_is_nd_neigh_msg(struct
  bool br_is_neigh_suppress_enabled(const struct net_bridge_port *p, u16 vid);
  #define __br_get(__hook, __default, __args ...) \
  		(__hook ? (__hook(__args)) : (__default)) /* QCA NSS ECM support */
@@ -546,7 +546,7 @@
  static int __net_init ipmr_rules_init(struct net *net)
  {
  	struct fib_rules_ops *ops;
-@@ -1204,6 +1434,10 @@ static int ipmr_mfc_delete(struct mr_tab
+@@ -1225,6 +1455,10 @@ static int ipmr_mfc_delete(struct mr_tab
  	call_ipmr_mfc_entry_notifiers(net, FIB_EVENT_ENTRY_DEL, c, mrt->id);
  	mroute_netlink_event(mrt, c, RTM_DELROUTE);
  	mr_cache_put(&c->_c);
@@ -557,7 +557,7 @@
  
  	return 0;
  }
-@@ -1234,6 +1468,10 @@ static int ipmr_mfc_add(struct net *net,
+@@ -1255,6 +1489,10 @@ static int ipmr_mfc_add(struct net *net,
  		call_ipmr_mfc_entry_notifiers(net, FIB_EVENT_ENTRY_REPLACE, c,
  					      mrt->id);
  		mroute_netlink_event(mrt, c, RTM_NEWROUTE);
@@ -679,7 +679,7 @@
  static struct mr_table_ops ip6mr_mr_table_ops = {
  	.rht_params = &ip6mr_rht_params,
  	.cmparg_any = &ip6mr_mr_table_ops_cmparg_any,
-@@ -711,6 +799,151 @@ static int call_ip6mr_mfc_entry_notifier
+@@ -718,6 +806,151 @@ static int call_ip6mr_mfc_entry_notifier
  				     &mfc->_c, tb_id, &net->ipv6.ipmr_seq);
  }
  
@@ -831,7 +831,7 @@
  /* Delete a VIF entry */
  static int mif6_delete(struct mr_table *mrt, int vifi, int notify,
  		       struct list_head *head)
-@@ -1235,6 +1468,7 @@ static int ip6mr_mfc_delete(struct mr_ta
+@@ -1243,6 +1476,7 @@ static int ip6mr_mfc_delete(struct mr_ta
  			    int parent)
  {
  	struct mfc6_cache *c;
@@ -839,7 +839,7 @@
  
  	/* The entries are added/deleted only under RTNL */
  	rcu_read_lock();
-@@ -1243,6 +1477,11 @@ static int ip6mr_mfc_delete(struct mr_ta
+@@ -1251,6 +1485,11 @@ static int ip6mr_mfc_delete(struct mr_ta
  	rcu_read_unlock();
  	if (!c)
  		return -ENOENT;
@@ -851,7 +851,7 @@
  	rhltable_remove(&mrt->mfc_hash, &c->_c.mnode, ip6mr_rht_params);
  	list_del_rcu(&c->_c.list);
  
-@@ -1250,6 +1489,11 @@ static int ip6mr_mfc_delete(struct mr_ta
+@@ -1258,6 +1497,11 @@ static int ip6mr_mfc_delete(struct mr_ta
  				       FIB_EVENT_ENTRY_DEL, c, mrt->id);
  	mr6_netlink_event(mrt, c, RTM_DELROUTE);
  	mr_cache_put(&c->_c);
@@ -863,7 +863,7 @@
  	return 0;
  }
  
-@@ -1468,6 +1712,10 @@ static int ip6mr_mfc_add(struct net *net
+@@ -1476,6 +1720,10 @@ static int ip6mr_mfc_add(struct net *net
  		call_ip6mr_mfc_entry_notifiers(net, FIB_EVENT_ENTRY_REPLACE,
  					       c, mrt->id);
  		mr6_netlink_event(mrt, c, RTM_NEWROUTE);

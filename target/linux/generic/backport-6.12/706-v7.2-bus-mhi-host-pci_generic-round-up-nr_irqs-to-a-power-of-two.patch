@@ -18,7 +18,7 @@ Link: https://patch.msgid.link/CACixm21q7b_diEx5COZxVZm9EhZ0hnakM_WBjEWcCsznfWen
 
 --- a/drivers/bus/mhi/host/pci_generic.c
 +++ b/drivers/bus/mhi/host/pci_generic.c
-@@ -1014,7 +1014,8 @@ static int mhi_pci_get_irqs(struct mhi_c
+@@ -998,7 +998,8 @@ static int mhi_pci_get_irqs(struct mhi_c
  	 */
  	mhi_cntrl->nr_irqs = 1 + mhi_cntrl_config->num_events;
  

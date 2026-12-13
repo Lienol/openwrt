@@ -13,12 +13,14 @@ ipq807x_setup_interfaces()
 	case "$board" in
 	aliyun,ap8220|\
 	edgecore,eap102|\
+	tcl,linkhub-hh500v|\
 	tplink,deco-x80-5g|\
 	yuncore,ax880|\
 	zte,mf269)
 		ucidef_set_interfaces_lan_wan "lan" "wan"
 		;;
-	asus,rt-ax89x)
+	asus,rt-ax89x-b1|\
+	asus,rt-ax89x-b2)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4 lan5 lan6 lan7 lan8 10g-sfp 10g-copper" "wan"
 		;;
 	arcadyan,aw1000|\
@@ -26,6 +28,7 @@ ipq807x_setup_interfaces()
 	dynalink,dl-wrx36|\
 	linksys,mx5300|\
 	linksys,mx8500|\
+	netgear,rbr850|\
 	xiaomi,ax9000-stock|\
 	xiaomi,ax9000|\
 	zbtlink,zbt-z800ax)
@@ -39,6 +42,7 @@ ipq807x_setup_interfaces()
 	linksys,mx4200v1|\
 	linksys,mx4200v2|\
 	linksys,mx4300|\
+	netgear,rbr750|\
 	prpl,haze|\
 	redmi,ax6-stock|\
 	redmi,ax6|\
@@ -53,6 +57,9 @@ ipq807x_setup_interfaces()
 	netgear,rax120v2)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4 lan5" "wan"
 		;;
+	netgear,rbs850)
+		ucidef_set_interface_lan "lan1 lan2 lan3 lan4" "dhcp"
+		;;
 	netgear,sxr80|\
 	netgear,sxs80)
 		ucidef_set_interfaces_lan_wan "lan2 lan3 lan4 lan5" "wan"
@@ -61,6 +68,7 @@ ipq807x_setup_interfaces()
 	netgear,wax620)
 		ucidef_set_interface_lan "lan" "dhcp"
 		;;
+	netgear,rbs750|\
 	netgear,wax630)
 		ucidef_set_interface_lan "lan1 lan2" "dhcp"
 		;;
@@ -73,6 +81,9 @@ ipq807x_setup_interfaces()
 		;;
 	zyxel,nbg7815)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4 10g" "wan"
+		;;
+	zyxel,nwa110ax)
+		ucidef_set_interface_lan "uplink" "dhcp"
 		;;
 	zyxel,nwa210ax)
 		ucidef_set_interface_lan "uplink lan1" "dhcp"
@@ -96,6 +107,10 @@ ipq807x_setup_macs()
 		lan_mac=$(macaddr_add "$wan_mac" 1)
 		label_mac="$wan_mac"
 		;;
+	tcl,linkhub-hh500v)
+		wan_mac=$(mtd_get_mac_binary "0:ART" 0x5e290)
+		lan_mac=$(mtd_get_mac_binary "0:ART" 0x5e296)
+		;;
 	tplink,deco-x80-5g)
 		label_mac=$(get_mac_binary /tmp/factory_data/default-mac 0)
 		lan_mac=$(macaddr_add $label_mac 1)
@@ -106,6 +121,7 @@ ipq807x_setup_macs()
 		label_mac=$(get_mac_binary /tmp/factory_data/default-mac 0)
 		lan_mac=$label_mac
 		;;
+	zyxel,nwa110ax|\
 	zyxel,nwa210ax)
 		label_mac=$(get_mac_label_dt)
 		lan_mac=$label_mac

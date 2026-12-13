@@ -1,6 +1,6 @@
 --- a/include/linux/if_bridge.h
 +++ b/include/linux/if_bridge.h
-@@ -69,6 +69,9 @@ struct net_bridge;
+@@ -99,6 +99,9 @@ struct net_bridge;
  void brioctl_set(int (*hook)(struct net *net, unsigned int cmd,
  			     void __user *uarg));
  int br_ioctl_call(struct net *net, unsigned int cmd, void __user *uarg);
@@ -10,7 +10,7 @@
  
  #if IS_ENABLED(CONFIG_BRIDGE) && IS_ENABLED(CONFIG_BRIDGE_IGMP_SNOOPING)
  int br_multicast_list_adjacent(struct net_device *dev,
-@@ -211,4 +214,42 @@ static inline clock_t br_get_ageing_time
+@@ -241,4 +244,42 @@ static inline clock_t br_get_ageing_time
  }
  #endif
  
@@ -118,7 +118,7 @@
  #define QUEUE_STATE_DRV_XOFF	(1 << __QUEUE_STATE_DRV_XOFF)
  #define QUEUE_STATE_STACK_XOFF	(1 << __QUEUE_STATE_STACK_XOFF)
  #define QUEUE_STATE_FROZEN	(1 << __QUEUE_STATE_FROZEN)
-@@ -2032,6 +2062,7 @@ struct net_device {
+@@ -2034,6 +2064,7 @@ struct net_device {
  		unsigned long		priv_flags:32;
  		unsigned long		lltx:1;
  	);
@@ -126,7 +126,7 @@
  	const struct net_device_ops *netdev_ops;
  	const struct header_ops *header_ops;
  	struct netdev_queue	*_tx;
-@@ -2964,6 +2995,10 @@ enum netdev_cmd {
+@@ -2973,6 +3004,10 @@ enum netdev_cmd {
  	NETDEV_OFFLOAD_XSTATS_REPORT_USED,
  	NETDEV_OFFLOAD_XSTATS_REPORT_DELTA,
  	NETDEV_XDP_FEAT_CHANGE,
@@ -187,7 +187,7 @@
  #endif
 --- a/include/net/route.h
 +++ b/include/net/route.h
-@@ -246,6 +246,11 @@ struct rtable *rt_dst_alloc(struct net_d
+@@ -245,6 +245,11 @@ struct rtable *rt_dst_alloc(struct net_d
  			    unsigned int flags, u16 type, bool noxfrm);
  struct rtable *rt_dst_clone(struct net_device *dev, struct rtable *rt);
  
@@ -201,7 +201,7 @@
  void fib_del_ifaddr(struct in_ifaddr *, struct in_ifaddr *);
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
-@@ -2317,4 +2317,6 @@ void br_do_suppress_nd(struct sk_buff *s
+@@ -2329,4 +2329,6 @@ void br_do_suppress_nd(struct sk_buff *s
  		       u16 vid, struct net_bridge_port *p, struct nd_msg *msg);
  struct nd_msg *br_is_nd_neigh_msg(struct sk_buff *skb, struct nd_msg *m);
  bool br_is_neigh_suppress_enabled(const struct net_bridge_port *p, u16 vid);
@@ -635,7 +635,7 @@
  }
 --- a/net/ipv4/fib_trie.c
 +++ b/net/ipv4/fib_trie.c
-@@ -1194,6 +1194,9 @@ static int fib_insert_alias(struct trie
+@@ -1197,6 +1197,9 @@ static int fib_insert_alias(struct trie
  static void fib_remove_alias(struct trie *t, struct key_vector *tp,
  			     struct key_vector *l, struct fib_alias *old);
  
@@ -645,7 +645,7 @@
  /* Caller must hold RTNL. */
  int fib_table_insert(struct net *net, struct fib_table *tb,
  		     struct fib_config *cfg, struct netlink_ext_ack *extack)
-@@ -1384,6 +1387,9 @@ int fib_table_insert(struct net *net, st
+@@ -1387,6 +1390,9 @@ int fib_table_insert(struct net *net, st
  	rtmsg_fib(RTM_NEWROUTE, htonl(key), new_fa, plen, new_fa->tb_id,
  		  &cfg->fc_nlinfo, nlflags);
  succeeded:
@@ -655,7 +655,7 @@
  	return 0;
  
  out_remove_new_fa:
-@@ -1752,6 +1758,9 @@ int fib_table_delete(struct net *net, st
+@@ -1757,6 +1763,9 @@ int fib_table_delete(struct net *net, st
  	if (READ_ONCE(fa_to_delete->fa_state) & FA_S_ACCESSED)
  		rt_cache_flush(cfg->fc_nlinfo.nl_net);
  
@@ -665,7 +665,7 @@
  	fib_release_info(fa_to_delete->fa_info);
  	alias_free_mem_rcu(fa_to_delete);
  	return 0;
-@@ -2389,6 +2398,20 @@ void __init fib_trie_init(void)
+@@ -2398,6 +2407,20 @@ void __init fib_trie_init(void)
  					   0, SLAB_PANIC | SLAB_ACCOUNT, NULL);
  }
  
@@ -708,7 +708,7 @@
  static inline const void *choose_neigh_daddr(const struct in6_addr *p,
  					     struct sk_buff *skb,
  					     const void *daddr)
-@@ -3937,6 +3940,10 @@ int ip6_route_add(struct fib6_config *cf
+@@ -3952,6 +3955,10 @@ int ip6_route_add(struct fib6_config *cf
  		return PTR_ERR(rt);
  
  	err = __ip6_ins_rt(rt, &cfg->fc_nlinfo, extack);
@@ -719,7 +719,7 @@
  	fib6_info_release(rt);
  
  	return err;
-@@ -3958,6 +3965,9 @@ static int __ip6_del_rt(struct fib6_info
+@@ -3973,6 +3980,9 @@ static int __ip6_del_rt(struct fib6_info
  	err = fib6_del(rt, info);
  	spin_unlock_bh(&table->tb6_lock);
  
@@ -729,7 +729,7 @@
  out:
  	fib6_info_release(rt);
  	return err;
-@@ -6436,6 +6446,20 @@ static int ip6_route_dev_notify(struct n
+@@ -6456,6 +6466,20 @@ static int ip6_route_dev_notify(struct n
  	return NOTIFY_OK;
  }
  
@@ -760,7 +760,7 @@
  	}
  #undef N
  	return "UNKNOWN_NETDEV_EVENT";
-@@ -12255,7 +12256,7 @@ static void __init net_dev_struct_check(
+@@ -12361,7 +12362,7 @@ static void __init net_dev_struct_check(
  #ifdef CONFIG_NET_XGRESS
  	CACHELINE_ASSERT_GROUP_MEMBER(struct net_device, net_device_read_tx, tcx_egress);
  #endif
@@ -875,7 +875,7 @@
  	/*
  	 * Get the required data from the packet.
  	 */
-@@ -1331,7 +1335,7 @@ int nf_conntrack_tcp_packet(struct nf_co
+@@ -1333,7 +1337,7 @@ int nf_conntrack_tcp_packet(struct nf_co
  		 IP_CT_TCP_FLAG_DATA_UNACKNOWLEDGED &&
  		 timeouts[new_state] > timeouts[TCP_CONNTRACK_UNACK])
  		timeout = timeouts[TCP_CONNTRACK_UNACK];
@@ -884,7 +884,7 @@
  		 timeouts[new_state] > timeouts[TCP_CONNTRACK_RETRANS])
  		timeout = timeouts[TCP_CONNTRACK_RETRANS];
  	else
-@@ -1643,6 +1647,9 @@ void nf_conntrack_tcp_init_net(struct ne
+@@ -1645,6 +1649,9 @@ void nf_conntrack_tcp_init_net(struct ne
  	 */
  	tn->tcp_be_liberal = 0;
  
@@ -929,25 +929,25 @@
  #undef XASSIGN
 --- a/net/ipv4/ip_gre.c
 +++ b/net/ipv4/ip_gre.c
-@@ -689,6 +689,8 @@ static netdev_tx_t ipgre_xmit(struct sk_
- 					      tunnel->parms.o_flags)))
+@@ -688,6 +688,8 @@ static netdev_tx_t ipgre_xmit(struct sk_
+ 	if (gre_handle_offloads(skb, test_bit(IP_TUNNEL_CSUM_BIT, flags)))
  		goto free_skb;
  
 +	skb->skb_iif = dev->ifindex;
 +
- 	__gre_xmit(skb, dev, tnl_params, skb->protocol);
+ 	__gre_xmit(skb, dev, tnl_params, skb->protocol, flags);
  	return NETDEV_TX_OK;
  
-@@ -773,6 +775,8 @@ static netdev_tx_t gre_tap_xmit(struct s
+@@ -777,6 +779,8 @@ static netdev_tx_t gre_tap_xmit(struct s
  	if (skb_cow_head(skb, dev->needed_headroom))
  		goto free_skb;
  
 +	skb->skb_iif = dev->ifindex;
 +
- 	__gre_xmit(skb, dev, &tunnel->parms.iph, htons(ETH_P_TEB));
+ 	__gre_xmit(skb, dev, &tunnel->parms.iph, htons(ETH_P_TEB), flags);
  	return NETDEV_TX_OK;
  
-@@ -1382,6 +1386,7 @@ static void ipgre_tap_setup(struct net_d
+@@ -1387,6 +1391,7 @@ static void ipgre_tap_setup(struct net_d
  	dev->netdev_ops	= &gre_tap_netdev_ops;
  	dev->priv_flags &= ~IFF_TX_SKB_SHARING;
  	dev->priv_flags	|= IFF_LIVE_ADDR_CHANGE;
@@ -957,7 +957,7 @@
  
 --- a/net/ipv6/ip6_gre.c
 +++ b/net/ipv6/ip6_gre.c
-@@ -1944,6 +1944,7 @@ static void ip6gre_tap_setup(struct net_
+@@ -1937,6 +1937,7 @@ static void ip6gre_tap_setup(struct net_
  	dev->pcpu_stat_type = NETDEV_PCPU_STAT_TSTATS;
  	dev->priv_flags &= ~IFF_TX_SKB_SHARING;
  	dev->priv_flags |= IFF_LIVE_ADDR_CHANGE;
@@ -967,7 +967,7 @@
  
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -995,6 +995,7 @@ static int tun_net_init(struct net_devic
+@@ -1003,6 +1003,7 @@ static int tun_net_init(struct net_devic
  			     ~(NETIF_F_HW_VLAN_CTAG_TX |
  			       NETIF_F_HW_VLAN_STAG_TX);
  	dev->lltx = true;

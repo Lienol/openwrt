@@ -1,6 +1,6 @@
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2933,13 +2933,13 @@ err_sc_free:
+@@ -2928,13 +2928,13 @@ err_sc_free:
  }
  EXPORT_SYMBOL(ath11k_core_alloc);
  
@@ -18,7 +18,7 @@
  }
 --- a/drivers/net/wireless/ath/ath11k/dp_rx.c
 +++ b/drivers/net/wireless/ath/ath11k/dp_rx.c
-@@ -1823,7 +1823,7 @@ struct htt_ppdu_stats_info *ath11k_dp_ht
+@@ -1831,7 +1831,7 @@ struct htt_ppdu_stats_info *ath11k_dp_ht
  	return ppdu_info;
  }
  
@@ -27,7 +27,7 @@
  				  struct htt_ppdu_user_stats* usr_stats)
  {
  	peer->ppdu_stats_delayba.reserved0 = usr_stats->rate.reserved0;
-@@ -1838,7 +1838,7 @@ void ath11k_copy_to_delay_stats(struct a
+@@ -1846,7 +1846,7 @@ void ath11k_copy_to_delay_stats(struct a
  	peer->delayba_flag = true;
  }
  
@@ -36,7 +36,7 @@
  			struct htt_ppdu_user_stats* usr_stats)
  {
  	usr_stats->rate.reserved0 = peer->ppdu_stats_delayba.reserved0;
-@@ -6371,7 +6371,7 @@ static void ath11k_dp_rx_mon_dest_proces
+@@ -6379,7 +6379,7 @@ static void ath11k_dp_rx_mon_dest_proces
  	}
  }
  

@@ -10,7 +10,7 @@
  	CPUHP_AP_ARM_CACHE_B15_RAC_DEAD,
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -1087,6 +1087,10 @@ struct sk_buff {
+@@ -1084,6 +1084,10 @@ struct sk_buff {
  	/* only usable after checking ->active_extensions != 0 */
  	struct skb_ext		*extensions;
  #endif
@@ -21,7 +21,7 @@
  };
  
  /* if you move pkt_type around you also must adapt those constants */
-@@ -1320,7 +1324,7 @@ static inline void kfree_skb_list(struct
+@@ -1317,7 +1321,7 @@ static inline void kfree_skb_list(struct
  	kfree_skb_list_reason(segs, SKB_DROP_REASON_NOT_SPECIFIED);
  }
  
@@ -30,7 +30,7 @@
  void consume_skb(struct sk_buff *skb);
  #else
  static inline void consume_skb(struct sk_buff *skb)
-@@ -1331,6 +1335,8 @@ static inline void consume_skb(struct sk
+@@ -1328,6 +1332,8 @@ static inline void consume_skb(struct sk
  
  void __consume_stateless_skb(struct sk_buff *skb);
  void  __kfree_skb(struct sk_buff *skb);
@@ -105,7 +105,7 @@
  obj-$(CONFIG_NET_DEVMEM) += devmem.o
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -6278,12 +6278,17 @@ static int process_backlog(struct napi_s
+@@ -6326,12 +6326,17 @@ static int process_backlog(struct napi_s
  
  	napi->weight = READ_ONCE(net_hotdata.dev_rx_weight);
  	while (again) {
@@ -302,7 +302,7 @@
  
  		data = page_frag_alloc(&nc->page, len, gfp_mask);
  		pfmemalloc = nc->page.pfmemalloc;
-@@ -1111,7 +1180,7 @@ static void skb_free_head(struct sk_buff
+@@ -1112,7 +1181,7 @@ static void skb_free_head(struct sk_buff
  	}
  }
  
@@ -311,7 +311,7 @@
  {
  	struct skb_shared_info *shinfo = skb_shinfo(skb);
  	int i;
-@@ -1151,7 +1220,7 @@ exit:
+@@ -1152,7 +1221,7 @@ exit:
  /*
   *	Free an skbuff by memory without cleaning the state.
   */
@@ -320,7 +320,7 @@
  {
  	struct sk_buff_fclones *fclones;
  
-@@ -1433,7 +1502,6 @@ void skb_tx_error(struct sk_buff *skb)
+@@ -1434,7 +1503,6 @@ void skb_tx_error(struct sk_buff *skb)
  }
  EXPORT_SYMBOL(skb_tx_error);
  
@@ -328,7 +328,7 @@
  /**
   *	consume_skb - free an skbuff
   *	@skb: buffer to free
-@@ -1442,13 +1510,48 @@ EXPORT_SYMBOL(skb_tx_error);
+@@ -1443,13 +1511,48 @@ EXPORT_SYMBOL(skb_tx_error);
   *	Functions identically to kfree_skb, but kfree_skb assumes that the frame
   *	is being dropped after a failure and notes that
   */
@@ -378,7 +378,7 @@
  }
  EXPORT_SYMBOL(consume_skb);
  #endif
-@@ -2287,6 +2390,8 @@ int pskb_expand_head(struct sk_buff *skb
+@@ -2299,6 +2402,8 @@ int pskb_expand_head(struct sk_buff *skb
  
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
@@ -387,7 +387,7 @@
  
  	data = kmalloc_reserve(&size, gfp_mask, NUMA_NO_NODE, NULL);
  	if (!data)
-@@ -5151,6 +5256,14 @@ static void skb_extensions_init(void) {}
+@@ -5179,6 +5284,14 @@ static void skb_extensions_init(void) {}
  
  void __init skb_init(void)
  {
@@ -402,7 +402,7 @@
  	net_hotdata.skbuff_cache = kmem_cache_create_usercopy("skbuff_head_cache",
  					      sizeof(struct sk_buff),
  					      0,
-@@ -5176,6 +5289,7 @@ void __init skb_init(void)
+@@ -5204,6 +5317,7 @@ void __init skb_init(void)
  						SKB_SMALL_HEAD_HEADROOM,
  						NULL);
  	skb_extensions_init();
@@ -410,7 +410,7 @@
  }
  
  static int
-@@ -6760,6 +6874,8 @@ static int pskb_carve_inside_header(stru
+@@ -6788,6 +6902,8 @@ static int pskb_carve_inside_header(stru
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
  
@@ -419,7 +419,7 @@
  	data = kmalloc_reserve(&size, gfp_mask, NUMA_NO_NODE, NULL);
  	if (!data)
  		return -ENOMEM;
-@@ -6883,6 +6999,8 @@ static int pskb_carve_inside_nonlinear(s
+@@ -6911,6 +7027,8 @@ static int pskb_carve_inside_nonlinear(s
  	if (skb_pfmemalloc(skb))
  		gfp_mask |= __GFP_MEMALLOC;
  

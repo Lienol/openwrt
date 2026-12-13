@@ -229,7 +229,7 @@
  struct wmi_delba_send_cmd {
 --- a/drivers/net/wireless/ath/ath11k/mac.c
 +++ b/drivers/net/wireless/ath/ath11k/mac.c
-@@ -6860,6 +6860,9 @@ static int ath11k_mac_op_start(struct ie
+@@ -6865,6 +6865,9 @@ static int ath11k_mac_op_start(struct ie
  		}
  	}
  

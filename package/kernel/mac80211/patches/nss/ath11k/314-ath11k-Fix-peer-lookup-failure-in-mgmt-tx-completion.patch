@@ -23,20 +23,23 @@ Signed-off-by: Rameshkumar Sundaram <ramess@codeaurora.org>
 
 --- a/drivers/net/wireless/ath/ath11k/mac.c
 +++ b/drivers/net/wireless/ath/ath11k/mac.c
-@@ -7637,8 +7637,10 @@ err_vdev_del:
- 	kfree(arvif->vlan_keyid_map);
- 	ath11k_peer_cleanup(ar, arvif->vdev_id);
+@@ -6423,11 +6423,13 @@ static void ath11k_mac_vif_txmgmt_cleanu
+ 	struct sk_buff *skb;
+ 	int buf_id;
  
 +	spin_lock_bh(&ar->data_lock);
- 	idr_for_each(&ar->txmgmt_idr,
- 		     ath11k_mac_vif_txmgmt_idr_remove, vif);
+ 	idr_for_each_entry(&ar->txmgmt_idr, skb, buf_id) {
+ 		skb_cb = ATH11K_SKB_CB(skb);
+ 		if (skb_cb->vif == vif)
+ 			ath11k_mac_tx_mgmt_free(ar, buf_id);
+ 	}
 +	spin_unlock_bh(&ar->data_lock);
+ }
  
- 	for (i = 0; i < DP_TCL_NUM_RING_MAX; i++) {
- 		spin_lock_bh(&ab->dp.tx_ring[i].tx_idr_lock);
+ static int ath11k_mac_mgmt_tx_wmi(struct ath11k *ar, struct ath11k_vif *arvif,
 --- a/drivers/net/wireless/ath/ath11k/wmi.c
 +++ b/drivers/net/wireless/ath/ath11k/wmi.c
-@@ -6103,13 +6103,13 @@ static int wmi_process_tx_comp(struct at
+@@ -6118,13 +6118,13 @@ static int wmi_process_tx_comp(struct at
  	struct ieee80211_tx_info *info;
  	struct ath11k_skb_cb *skb_cb;
  	struct ieee80211_hdr *hdr;
@@ -51,7 +54,7 @@ Signed-off-by: Rameshkumar Sundaram <ramess@codeaurora.org>
  	spin_lock_bh(&ar->txmgmt_idr_lock);
  	msdu = idr_find(&ar->txmgmt_idr, tx_compl_param->desc_id);
  
-@@ -6117,6 +6117,7 @@ static int wmi_process_tx_comp(struct at
+@@ -6132,6 +6132,7 @@ static int wmi_process_tx_comp(struct at
  		ath11k_warn(ar->ab, "received mgmt tx compl for invalid msdu_id: %d\n",
  			    tx_compl_param->desc_id);
  		spin_unlock_bh(&ar->txmgmt_idr_lock);
@@ -59,7 +62,7 @@ Signed-off-by: Rameshkumar Sundaram <ramess@codeaurora.org>
  		return -ENOENT;
  	}
  
-@@ -6125,6 +6126,28 @@ static int wmi_process_tx_comp(struct at
+@@ -6140,6 +6141,28 @@ static int wmi_process_tx_comp(struct at
  
  	skb_cb = ATH11K_SKB_CB(msdu);
  	dma_unmap_single(ar->ab->dev, skb_cb->paddr, msdu->len, DMA_TO_DEVICE);
@@ -88,7 +91,7 @@ Signed-off-by: Rameshkumar Sundaram <ramess@codeaurora.org>
  
  	info = IEEE80211_SKB_CB(msdu);
  	memset(&info->status, 0, sizeof(info->status));
-@@ -6143,34 +6166,6 @@ static int wmi_process_tx_comp(struct at
+@@ -6158,34 +6181,6 @@ static int wmi_process_tx_comp(struct at
  	 */
  	info->status.rates[0].idx = -1;
  

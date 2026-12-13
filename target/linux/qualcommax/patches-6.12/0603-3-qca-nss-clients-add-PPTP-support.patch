@@ -51,7 +51,7 @@
  #endif /* !(__LINUX_IF_PPPOX_H) */
 --- a/drivers/net/ppp/ppp_generic.c
 +++ b/drivers/net/ppp/ppp_generic.c
-@@ -3771,6 +3771,28 @@ void ppp_update_stats(struct net_device
+@@ -3863,6 +3863,28 @@ void ppp_update_stats(struct net_device
  	ppp_recv_unlock(ppp);
  }
  
@@ -82,7 +82,7 @@
   */
 --- a/include/linux/ppp_channel.h
 +++ b/include/linux/ppp_channel.h
-@@ -121,6 +121,7 @@ extern int __ppp_hold_channels(struct ne
+@@ -122,6 +122,7 @@ extern int __ppp_hold_channels(struct ne
  /* Test if ppp xmit lock is locked */
  extern bool ppp_is_xmit_locked(struct net_device *dev);
  

@@ -14,7 +14,7 @@ Signed-off-by: Aloka Dixit <quic_alokad@quicinc.com>
 
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -4857,6 +4857,67 @@ out_free:
+@@ -4981,6 +4981,67 @@ out_free:
  	kfree_skb(skb);
  }
  
@@ -79,10 +79,10 @@ Signed-off-by: Aloka Dixit <quic_alokad@quicinc.com>
 +
 +}
 +
- netdev_tx_t ieee80211_subif_start_xmit_8023(struct sk_buff *skb,
- 					    struct net_device *dev)
+ static bool ieee80211_check_mcast_offload(struct ieee80211_sub_if_data *sdata,
+ 					  struct sk_buff *skb)
  {
-@@ -4896,6 +4957,11 @@ netdev_tx_t ieee80211_subif_start_xmit_8
+@@ -5057,6 +5118,11 @@ static void __ieee80211_subif_start_xmit
  	if (key && (!(key->flags & KEY_FLAG_UPLOADED_TO_HARDWARE)))
  		goto skip_offload;
  
@@ -92,5 +92,5 @@ Signed-off-by: Aloka Dixit <quic_alokad@quicinc.com>
 +	}
 +
  	sk_pacing_shift_update(skb->sk, sdata->local->hw.tx_sk_pacing_shift);
+ 
  tx_offload:
- 	ieee80211_8023_xmit(sdata, dev, sta, key, skb);

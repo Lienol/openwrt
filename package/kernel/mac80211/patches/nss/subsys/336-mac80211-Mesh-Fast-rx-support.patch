@@ -20,7 +20,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
 
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -2018,6 +2018,8 @@ static void sta_apply_mesh_params(struct
+@@ -2037,6 +2037,8 @@ static void sta_apply_mesh_params(struct
  			/* init at low value */
  			ewma_mesh_tx_rate_avg_add(&sta->mesh->tx_rate_avg, 10);
  
@@ -29,7 +29,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  			break;
  		case NL80211_PLINK_LISTEN:
  		case NL80211_PLINK_BLOCKED:
-@@ -2032,6 +2034,7 @@ static void sta_apply_mesh_params(struct
+@@ -2051,6 +2053,7 @@ static void sta_apply_mesh_params(struct
  			ieee80211_mps_sta_status_update(sta);
  			changed |= ieee80211_mps_set_sta_local_pm(sta,
  					NL80211_MESH_POWER_UNKNOWN);
@@ -94,7 +94,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  	if (action) {
 --- a/net/mac80211/rx.c
 +++ b/net/mac80211/rx.c
-@@ -4685,10 +4685,15 @@ void ieee80211_check_fast_rx(struct sta_
+@@ -4702,10 +4702,15 @@ void ieee80211_check_fast_rx(struct sta_
  
  		break;
  	case NL80211_IFTYPE_MESH_POINT:
@@ -112,7 +112,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  		break;
  	default:
  		goto clear;
-@@ -4729,7 +4734,7 @@ void ieee80211_check_fast_rx(struct sta_
+@@ -4746,7 +4751,7 @@ void ieee80211_check_fast_rx(struct sta_
  	__release(check_fast_rx);
  
  	if (assign)
@@ -121,10 +121,10 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  
  	offload_flags = get_bss_sdata(sdata)->vif.offload_flags;
  	offload = offload_flags & IEEE80211_OFFLOAD_DECAP_ENABLED;
-@@ -4911,6 +4916,10 @@ static bool ieee80211_invoke_fast_rx(str
- 		u8 sa[ETH_ALEN];
+@@ -4929,6 +4934,10 @@ static bool ieee80211_invoke_fast_rx(str
  	} addrs __aligned(2);
  	struct ieee80211_sta_rx_stats *stats;
+ 	u32 encoded_rate;
 +	struct ieee80211s_hdr *mesh_hdr;
 +	struct mesh_path *mppath;
 +	u8 da_offs = fast_rx->da_offs, sa_offs = fast_rx->sa_offs;
@@ -132,7 +132,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  
  	/* for parallel-rx, we need to have DUP_VALIDATED, otherwise we write
  	 * to a common data structure; drivers can implement that per queue
-@@ -4960,6 +4969,37 @@ static bool ieee80211_invoke_fast_rx(str
+@@ -4978,6 +4987,37 @@ static bool ieee80211_invoke_fast_rx(str
  		snap_offs += IEEE80211_CCMP_HDR_LEN;
  	}
  
@@ -170,7 +170,7 @@ Signed-off-by: Sriram R <quic_srirrama@quicinc.com>
  	if (!ieee80211_vif_is_mesh(&rx->sdata->vif) &&
  	    !(status->rx_flags & IEEE80211_RX_AMSDU)) {
  		if (!pskb_may_pull(skb, snap_offs + sizeof(*payload)))
-@@ -4997,9 +5037,33 @@ static bool ieee80211_invoke_fast_rx(str
+@@ -5020,9 +5060,33 @@ static bool ieee80211_invoke_fast_rx(str
  		return true;
  	}
  

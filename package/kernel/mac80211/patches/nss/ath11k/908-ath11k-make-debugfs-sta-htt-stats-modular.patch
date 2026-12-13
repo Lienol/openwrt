@@ -1,6 +1,6 @@
 --- a/drivers/net/wireless/ath/ath11k/Kconfig
 +++ b/drivers/net/wireless/ath/ath11k/Kconfig
-@@ -81,6 +81,24 @@ config ATH11K_DEBUGFS
+@@ -84,6 +84,24 @@ config ATH11K_DEBUGFS
  
  	  If unsure, say Y to make it easier to debug problems.
  
@@ -120,7 +120,7 @@
  			    &fops_peer_ps_state);
 --- a/drivers/net/wireless/ath/ath11k/dp_rx.c
 +++ b/drivers/net/wireless/ath/ath11k/dp_rx.c
-@@ -1714,8 +1714,10 @@ ath11k_update_per_peer_tx_stats(struct a
+@@ -1722,8 +1722,10 @@ ath11k_update_per_peer_tx_stats(struct a
  		peer_stats->mu_pos   = mu_pos;
  		peer_stats->ru_tones = arsta->txrate.he_ru_alloc;
  
@@ -131,7 +131,7 @@
  	}
  
  	usr_stats->rate_stats_updated = true;
-@@ -2161,7 +2163,9 @@ void ath11k_dp_htt_htc_t2h_msg_handler(s
+@@ -2169,7 +2171,9 @@ void ath11k_dp_htt_htc_t2h_msg_handler(s
  		ath11k_htt_pull_ppdu_stats(ab, skb);
  		break;
  	case HTT_T2H_MSG_TYPE_EXT_STATS_CONF:
@@ -176,7 +176,7 @@
  	spin_unlock_bh(&ab->base_lock);
 --- a/drivers/net/wireless/ath/ath11k/mac.c
 +++ b/drivers/net/wireless/ath/ath11k/mac.c
-@@ -10606,7 +10606,7 @@ static const struct ieee80211_ops ath11k
+@@ -10608,7 +10608,7 @@ static const struct ieee80211_ops ath11k
  	.set_wakeup			= ath11k_wow_op_set_wakeup,
  #endif
  

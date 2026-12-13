@@ -1,3 +1,4 @@
+From 103335644265d96c656a7de3d5994fbd11246300 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Thu, 25 Jan 2018 12:58:55 +0100
 Subject: [PATCH] netfilter: nft_flow_offload: handle netdevice events from
@@ -10,7 +11,7 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 --- a/net/netfilter/nf_flow_table_core.c
 +++ b/net/netfilter/nf_flow_table_core.c
-@@ -779,6 +779,23 @@ static struct pernet_operations nf_flow_
+@@ -780,6 +780,23 @@ static struct pernet_operations nf_flow_
  	.exit_batch = nf_flow_table_pernet_exit,
  };
  
@@ -34,7 +35,7 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
  static int __init nf_flow_table_module_init(void)
  {
  	int ret;
-@@ -795,6 +812,10 @@ static int __init nf_flow_table_module_i
+@@ -796,6 +813,10 @@ static int __init nf_flow_table_module_i
  	if (ret)
  		goto out_bpf;
  
@@ -45,7 +46,7 @@ Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
  	return 0;
  
  out_bpf:
-@@ -806,6 +827,7 @@ out_offload:
+@@ -807,6 +828,7 @@ out_offload:
  
  static void __exit nf_flow_table_module_exit(void)
  {

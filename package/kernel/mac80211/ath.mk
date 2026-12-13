@@ -354,11 +354,11 @@ define KernelPackage/ath11k/conffiles
 endef
 
 define KernelPackage/ath11k/config
-if TARGET_qualcommax
+
        config ATH11K_THERMAL
                bool "Enable thermal sensors and throttling support"
                depends on PACKAGE_kmod-ath11k
-               default y
+               default y if TARGET_qualcommax
 
       config ATH11K_DEBUGFS_STA
                bool "Enable ath11k station statistics"
@@ -386,21 +386,21 @@ if TARGET_qualcommax
                	 TARGET_qualcommax_ipq807x_DEVICE_zte_mf269 )
                select ATH11K_MEM_PROFILE_256M if TARGET_qualcommax_ipq807x_DEVICE_netgear_wax218
                select PACKAGE_kmod-qca-nss-ecm
-               default y
+               default y if TARGET_qualcommax
                help
                   Say Y to enable NSS WiFi offload support. Ensure you enable feeds for NSS drivers.
                   https://github.com/qosmio/nss-packages
 
        config ATH11K_NSS_MESH_SUPPORT
                bool "Enable NSS WiFi Mesh offload"
+               depends on ATH11K_NSS_SUPPORT
                select PACKAGE_MAC80211_MESH
                select NSS_FIRMWARE_VERSION_11_4
-			   depends on ATH11K_NSS_SUPPORT
                default n
 
        choice
             prompt "Memory Profile"
-			depends on ATH11K_NSS_SUPPORT
+            depends on PACKAGE_kmod-ath11k
             default ATH11K_MEM_PROFILE_512M
             help
             	This option allows you to select the memory profile.
@@ -423,7 +423,6 @@ if TARGET_qualcommax
                   This allows configuring ath11k for boards with 256M memory.
                   The default is 1GB if not selected
        endchoice
-endif
 endef
 
 define KernelPackage/ath11k-ahb

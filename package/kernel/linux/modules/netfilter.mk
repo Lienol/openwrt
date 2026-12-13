@@ -51,32 +51,10 @@ endef
 
 $(eval $(call KernelPackage,nf-conncount))
 
-
-define KernelPackage/iptables
-  SUBMENU:=$(NF_MENU)
-  TITLE:=Iptables legacy
-  KCONFIG:= \
-	CONFIG_IP_NF_IPTABLES_LEGACY \
-	CONFIG_NETFILTER_XTABLES \
-	CONFIG_NETFILTER_XTABLES_LEGACY=y \
-	CONFIG_IP6_NF_IPTABLES_LEGACY \
-	CONFIG_BRIDGE_NF_EBTABLES_LEGACY
-  HIDDEN:=1
-  DEPENDS:=@!LINUX_6_12
-#  FILES:= \
-#	$(LINUX_DIR)/net/ipv4/netfilter/ip_tables.ko \
-#	$(LINUX_DIR)/net/netfilter/x_tables.ko
-#  AUTOLOAD:=$(call AutoProbe,$(notdir ip_tables x_tables))
-endef
-
-$(eval $(call KernelPackage,iptables))
-
-
 define KernelPackage/nf-ipt
   SUBMENU:=$(NF_MENU)
   TITLE:=Iptables core
   KCONFIG:=$(KCONFIG_NF_IPT)
-  DEPENDS:=+!LINUX_6_12:kmod-iptables
   FILES:=$(foreach mod,$(NF_IPT-m),$(LINUX_DIR)/net/$(mod).ko)
   AUTOLOAD:=$(call AutoProbe,$(notdir $(NF_IPT-m)))
 endef
@@ -224,7 +202,7 @@ define KernelPackage/nf-flow
 	CONFIG_NETFILTER_INGRESS=y \
 	CONFIG_NF_FLOW_TABLE \
 	CONFIG_NF_FLOW_TABLE_HW
-  DEPENDS:=+kmod-nf-conntrack +kmod-nft-core
+  DEPENDS:=+kmod-nf-conntrack
   FILES:= $(LINUX_DIR)/net/netfilter/nf_flow_table.ko
   AUTOLOAD:=$(call AutoProbe,nf_flow_table nf_flow_table_hw)
 endef

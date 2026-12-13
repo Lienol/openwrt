@@ -7,11 +7,30 @@ board_config_update
 board=$(board_name)
 
 case "$board" in
-cmiot,ax18|\
 zn,m2)
 	ucidef_set_led_netdev "wan" "WAN" "blue:wan" "wan"
 	ucidef_set_led_netdev "wlan2g" "WLAN2G" "blue:wlan2g" "wlan1"
 	ucidef_set_led_netdev "wlan5g" "WLAN5G" "blue:wlan5g" "wlan0"
+	;;
+cmiot,ax18)
+	ucidef_set_led_netdev "wan" "WAN" "blue:wan" "wan"
+	ucidef_set_led_netdev "wlan2g" "WLAN2G" "blue:wlan2g" "wlan1"
+	ucidef_set_led_netdev "wlan5g" "WLAN5G" "blue:wlan5g" "wlan0"
+	;;
+jdcloud,re-cs-02)
+	ucidef_set_led_netdev "wan" "WAN" "green:wan" "eth3" "link"
+	;;
+jdcloud,re-ss-01)
+	ucidef_set_led_netdev "wan" "WAN" "green:wan" "eth3" "link"
+	;;
+redmi,ax5-jdcloud)
+	ucidef_set_led_netdev "wan" "WAN" "green:wan" "eth3" "link"
+	;;
+redmi,ax5)
+	ucidef_set_led_netdev "internet" "Internet" "blue:network" "wan"
+	;;
+xiaomi,ax1800)
+	ucidef_set_led_netdev "internet" "Internet" "blue:network" "wan"
 	;;
 linksys,mr7350)
 	ucidef_set_led_netdev "lan1-port-link" "LAN1-PORT-LINK" "90000.mdio-1:00:green:lan" "lan1" "link_10 link_100 link_1000"
@@ -37,15 +56,6 @@ linksys,mr7500)
 	ucidef_set_led_netdev "wan-port-link" "WAN-PORT-LINK" "90000.mdio-1:08:green:lan" "wan" "link_10 link_100 link_1000 link_2500 link_5000"
 	ucidef_set_led_netdev "wan-port-traffic" "WAN-PORT-TRAFFIC" "90000.mdio-1:08:orange:wan" "wan" "tx rx link_10 link_100 link_1000 link_2500 link_5000"
 	;;
-redmi,ax5|\
-xiaomi,ax1800)
-	ucidef_set_led_netdev "internet" "Internet" "blue:network" "wan"
-	;;
-jdcloud,re-cs-02|\
-jdcloud,re-ss-01|\
-redmi,ax5-jdcloud)
-	ucidef_set_led_netdev "wan" "WAN" "green:wan" "eth3" "link"
-	;;
 yuncore,fap650)
 	ucidef_set_led_netdev "wlan5ghz" "WLAN 5GHz LED" "blue:wlan-5ghz" "wlan0" "tx rx"
 	ucidef_set_led_netdev "wlan2ghz" "WLAN 2.4GHz LED" "green:wlan-2ghz" "wlan1" "tx rx"
@@ -54,6 +64,9 @@ netgear,wax610|\
 netgear,wax610y)
 	ucidef_set_led_netdev "lan-port-link" "LAN-PORT-LINK" "green:lan-0" "lan" "link_10 link_100 link_1000 link_2500"
 	ucidef_set_led_netdev "lan-port-traffic" "LAN-PORT-TRAFFIC" "orange:lan-1" "lan" "tx rx link_10 link_100 link_1000 link_2500"
+	;;
+mikrotik,chateau-5g-r17-ax)
+	ucidef_set_led_netdev "eth" "ETH" "green:lan" "br-lan" "tx rx link"
 	;;
 esac
 

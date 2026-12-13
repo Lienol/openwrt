@@ -11,40 +11,61 @@ ipq60xx_setup_interfaces()
 	local board="$1"
 
 	case "$board" in
+	zn,m2)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
+	cmiot,ax18)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
+	redmi,ax5-jdcloud)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
+	redmi,ax5)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
+	xiaomi,ax1800)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
 	8devices,mango-dvk|\
-	glinet,gl-axt1800)
+	glinet,gl-axt1800|\
+	link,nn6000-v1)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" "wan"
 		;;
-	alfa-network,ap120c-ax)
+	alfa-network,ap120c-ax|\
+	wallys,dr6018s)
 		ucidef_set_interfaces_lan_wan "lan" "wan"
 		;;
-	cambiumnetworks,xe3-4)
+	mikrotik,chateau-5g-r17-ax)
+		# No dedicated WAN port, the uplink is the RG650E modem.
+		ucidef_set_interface_lan "lan1 lan2 lan3 lan4 lan5"
+		;;
+	cambiumnetworks,xe3-4|\
+	netgear,rbs350)
 		ucidef_set_interface_lan "lan1 lan2" "dhcp"
 		;;
 	glinet,gl-ax1800|\
 	jdcloud,re-cs-02|\
+	link,nn6000-v2|\
 	linksys,mr7350|\
 	linksys,mr7500|\
 	yuncore,fap650)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"
 		;;
-	netgear,wax214)
-		ucidef_set_interfaces_lan_wan "lan"
-		;;
-	cmiot,ax18|\
 	jdcloud,re-cs-07|\
 	jdcloud,re-ss-01|\
-	qihoo,360v6|\
-	redmi,ax5|\
-	redmi,ax5-jdcloud|\
-	xiaomi,ax1800|\
-	zn,m2)
+	netgear,rbr350|\
+	qihoo,360v6)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+		;;
+	netgear,wax214)
+		ucidef_set_interfaces_lan_wan "lan"
 		;;
 	netgear,wax610|\
 	netgear,wax610y|\
 	tplink,eap610-outdoor|\
-	tplink,eap623od-hd-v1|\
+	tplink,eap620-hd-v2|\
+	tplink,eap620-hd-v3|\
+	tplink,eap623-outdoor-hd-v1|\
 	tplink,eap625-outdoor-hd-v1)
 		ucidef_set_interface_lan "lan" "dhcp"
 		;;
@@ -71,7 +92,9 @@ ipq60xx_setup_macs()
 		label_mac=$lan_mac
 		;;
 	tplink,eap610-outdoor|\
-	tplink,eap623od-hd-v1|\
+	tplink,eap620-hd-v2|\
+	tplink,eap620-hd-v3|\
+	tplink,eap623-outdoor-hd-v1|\
 	tplink,eap625-outdoor-hd-v1)
 		label_mac=$(get_mac_binary /tmp/factory_data/default-mac 0)
 		lan_mac=$label_mac

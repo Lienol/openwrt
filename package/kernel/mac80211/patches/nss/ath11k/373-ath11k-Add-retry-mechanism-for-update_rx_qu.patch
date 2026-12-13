@@ -74,7 +74,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  	if (len > size)
 --- a/drivers/net/wireless/ath/ath11k/dp.c
 +++ b/drivers/net/wireless/ath/ath11k/dp.c
-@@ -1105,8 +1105,10 @@ int ath11k_dp_alloc(struct ath11k_base *
+@@ -1107,8 +1107,10 @@ int ath11k_dp_alloc(struct ath11k_base *
  
  	INIT_LIST_HEAD(&dp->reo_cmd_list);
  	INIT_LIST_HEAD(&dp->reo_cmd_cache_flush_list);
@@ -228,7 +228,7 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  	memset(&cmd, 0, sizeof(cmd));
  	cmd.addr_lo = lower_32_bits(rx_tid->paddr);
  	cmd.addr_hi = upper_32_bits(rx_tid->paddr);
-@@ -755,24 +805,21 @@ static void ath11k_dp_reo_cache_flush(st
+@@ -755,27 +805,24 @@ static void ath11k_dp_reo_cache_flush(st
  	ret = ath11k_dp_tx_send_reo_cmd(ab, rx_tid,
  					HAL_REO_CMD_FLUSH_CACHE,
  					&cmd, ath11k_dp_reo_cmd_free);
@@ -253,13 +253,16 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
 +	struct dp_rx_tid *rx_tid = ctx, *update_rx_tid;
  	struct dp_reo_cache_flush_elem *elem, *tmp;
 +	struct dp_reo_update_rx_queue_elem *qelem, *qtmp;
+ 	struct list_head flush_list;
+ 
+ 	INIT_LIST_HEAD(&flush_list);
  
  	if (status == HAL_REO_CMD_DRAIN) {
 +		ab->soc_stats.hal_reo_cmd_drain++;
  		goto free_desc;
  	} else if (status != HAL_REO_CMD_SUCCESS) {
  		/* Shouldn't happen! Cleanup in case of other failure? */
-@@ -781,6 +828,29 @@ static void ath11k_dp_rx_tid_del_func(st
+@@ -784,6 +831,29 @@ static void ath11k_dp_rx_tid_del_func(st
  		return;
  	}
  
@@ -289,32 +292,26 @@ Signed-off-by: Tamizh Chelvam Raja <quic_tamizhr@quicinc.com>
  	elem = kzalloc(sizeof(*elem), GFP_ATOMIC);
  	if (!elem)
  		goto free_desc;
-@@ -798,13 +868,20 @@ static void ath11k_dp_rx_tid_del_func(st
- 		if (dp->reo_cmd_cache_flush_count > DP_REO_DESC_FREE_THRESHOLD ||
- 		    time_after(jiffies, elem->ts +
- 			       msecs_to_jiffies(DP_REO_DESC_FREE_TIMEOUT_MS))) {
-+			spin_unlock_bh(&dp->reo_cmd_lock);
-+			if (ath11k_dp_reo_cache_flush(ab, &elem->data)) {
-+				ab->soc_stats.reo_cmd_cache_error++;
-+				/* In failure case, just update the timestamp
-+				 * for flush cache elem and continue
-+				 */
-+				spin_lock_bh(&dp->reo_cmd_lock);
-+				elem->ts = jiffies;
-+				break;
-+			}
+@@ -809,7 +879,17 @@ static void ath11k_dp_rx_tid_del_func(st
+ 
+ 	/* remove aged REO desc from HW */
+ 	list_for_each_entry_safe(elem, tmp, &flush_list, list) {
+-		ath11k_dp_reo_cache_flush(ab, &elem->data);
++		//spin_unlock_bh(&dp->reo_cmd_lock);
++		if (ath11k_dp_reo_cache_flush(ab, &elem->data)) {
++			ab->soc_stats.reo_cmd_cache_error++;
++			/* In failure case, just update the timestamp
++			 * for flush cache elem and continue
++			 */
 +			spin_lock_bh(&dp->reo_cmd_lock);
- 			list_del(&elem->list);
- 			dp->reo_cmd_cache_flush_count--;
--			spin_unlock_bh(&dp->reo_cmd_lock);
--
--			ath11k_dp_reo_cache_flush(ab, &elem->data);
- 			kfree(elem);
--			spin_lock_bh(&dp->reo_cmd_lock);
- 		}
++			elem->ts = jiffies;
++			break;
++		}
++		//spin_lock_bh(&dp->reo_cmd_lock);
+ 		list_del(&elem->list);
+ 		kfree(elem);
  	}
- 	spin_unlock_bh(&dp->reo_cmd_lock);
-@@ -820,36 +897,50 @@ free_desc:
+@@ -825,36 +905,50 @@ free_desc:
  void ath11k_peer_rx_tid_delete(struct ath11k *ar,
  			       struct ath11k_peer *peer, u8 tid)
  {
