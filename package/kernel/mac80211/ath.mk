@@ -360,6 +360,8 @@ define KernelPackage/ath11k/config
                depends on PACKAGE_kmod-ath11k
                default y if TARGET_qualcommax
 
+if TARGET_qualcommax
+
       config ATH11K_DEBUGFS_STA
                bool "Enable ath11k station statistics"
                depends on PACKAGE_kmod-ath11k
@@ -400,7 +402,7 @@ define KernelPackage/ath11k/config
 
        choice
             prompt "Memory Profile"
-            depends on PACKAGE_kmod-ath11k
+            depends on ATH11K_NSS_SUPPORT
             default ATH11K_MEM_PROFILE_512M
             help
             	This option allows you to select the memory profile.
@@ -423,6 +425,7 @@ define KernelPackage/ath11k/config
                   This allows configuring ath11k for boards with 256M memory.
                   The default is 1GB if not selected
        endchoice
+endif
 endef
 
 define KernelPackage/ath11k-ahb
